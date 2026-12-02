@@ -58,3 +58,28 @@ encryption = "age"
     # winget puts bw on PATH only for new shells, so chezmoi calls it by its full path
     command = '{{ env "LOCALAPPDATA" }}\Microsoft\WinGet\Packages\Bitwarden.CLI_Microsoft.Winget.Source_8wekyb3d8bbwe\bw.exe'
 {{- end }}
+{{- if $decrypt }}
+# sync the local vault cache before templates read it. skipped when bw is
+# missing or not logged in yet (run_onchange_before_20-setup-bitwarden sets it up),
+# and a failed sync (e.g. offline) falls back to the cached vault
+[hooks.apply.pre]
+{{-   if eq .chezmoi.os "windows" }}
+    command = "powershell"
+    args = ["-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", '''
+$bw = "{{ env "LOCALAPPDATA" }}\Microsoft\WinGet\Packages\Bitwarden.CLI_Microsoft.Winget.Source_8wekyb3d8bbwe\bw.exe"
+if (-not (Test-Path $bw)) { exit 0 }
+if ((& $bw status | ConvertFrom-Json).status -eq "unauthenticated") { exit 0 }
+& $bw sync --quiet
+if ($LASTEXITCODE -ne 0) { Write-Warning "bw sync failed, using cached vault" }
+exit 0
+''']
+{{-   else }}
+    command = "sh"
+    args = ["-c", '''
+command -v bw >/dev/null 2>&1 || exit 0
+bw status | grep -q '"unauthenticated"' && exit 0
+bw sync --quiet || echo "warning: bw sync failed, using cached vault" >&2
+exit 0
+''']
+{{-   end }}
+{{- end }}
