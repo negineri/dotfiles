@@ -8,7 +8,17 @@ if ((Get-ItemProperty $key -ErrorAction SilentlyContinue).VerifiedAndReputablePo
 }
 # CiTool reloads the policy so the change takes effect without a reboot
 $command = "Set-ItemProperty '$key' -Name VerifiedAndReputablePolicyState -Type DWord -Value 0; CiTool.exe --refresh --json | Out-Null"
-$code = (Start-Process powershell.exe -ArgumentList "-NoProfile", "-Command", "`"$command`"" -Verb RunAs -Wait -PassThru).ExitCode
+$isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+# no UAC prompt when this shell is already elevated
+$startArgs = @{ FilePath = "powershell.exe"; ArgumentList = @("-NoProfile", "-Command", "`"$command`""); PassThru = $true }
+if ($isAdmin) { $startArgs.NoNewWindow = $true } else { $startArgs.Verb = "RunAs" }
+$proc = Start-Process @startArgs
+if (-not $proc.WaitForExit(300000)) {
+    & taskkill.exe /F /T /PID $proc.Id 2>&1 | Out-Null
+    Write-Host "turning off Smart App Control timed out"
+    exit 1
+}
+$code = $proc.ExitCode
 if ($code -ne 0) {
     Write-Host "turning off Smart App Control failed with exit code $code"
     exit 1
