@@ -16,6 +16,9 @@ $packages = @(
 
 $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 $timeoutSec = 900
+if (-not $isAdmin -and ($packages | Where-Object { $_.elevate })) {
+    Write-Host "NOTE: not running as administrator. UAC prompts will appear; approve them promptly (or rerun from an elevated PowerShell to skip them)."
+}
 
 $failed = @()
 foreach ($pkg in $packages) {

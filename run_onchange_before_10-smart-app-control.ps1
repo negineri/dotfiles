@@ -10,6 +10,7 @@ if ((Get-ItemProperty $key -ErrorAction SilentlyContinue).VerifiedAndReputablePo
 $command = "Set-ItemProperty '$key' -Name VerifiedAndReputablePolicyState -Type DWord -Value 0; CiTool.exe --refresh --json | Out-Null"
 $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 # no UAC prompt when this shell is already elevated
+if (-not $isAdmin) { Write-Host "NOTE: not running as administrator. A UAC prompt will appear; rerun from an elevated PowerShell to skip it." }
 $startArgs = @{ FilePath = "powershell.exe"; ArgumentList = @("-NoProfile", "-Command", "`"$command`""); PassThru = $true }
 if ($isAdmin) { $startArgs.NoNewWindow = $true } else { $startArgs.Verb = "RunAs" }
 $proc = Start-Process @startArgs

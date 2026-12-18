@@ -3,6 +3,7 @@
 # elevated wsl.exe and takes effect after a reboot
 $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 # no UAC prompt when this shell is already elevated; give up after 15 minutes instead of hanging
+if (-not $isAdmin) { Write-Host "NOTE: not running as administrator. A UAC prompt will appear; rerun from an elevated PowerShell to skip it." }
 $startArgs = @{ FilePath = "wsl.exe"; ArgumentList = "--install --no-distribution"; PassThru = $true }
 if ($isAdmin) { $startArgs.NoNewWindow = $true } else { $startArgs.Verb = "RunAs" }
 $proc = Start-Process @startArgs

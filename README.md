@@ -40,10 +40,14 @@ PATH="$HOME/bin:$HOME/.local/bin:$PATH" sh -c "$(curl -fsLS get.chezmoi.io)" -- 
 
 ### for windows client
 
+Run the following in an **elevated (administrator) PowerShell**. The install scripts then run
+without any UAC prompt; from a non-elevated shell each elevated step shows a UAC prompt, and a
+missed prompt stalls `chezmoi init` until the step times out.
+
 ```text
 winget install -e --id twpayne.chezmoi
 winget install -e --id Git.Git
-# restart shell
+# restart shell (elevated PowerShell again)
 chezmoi init --apply https://github.com/negineri/dotfiles.git
 ```
 
