@@ -51,6 +51,25 @@ winget install -e --id Git.Git
 chezmoi init --apply https://github.com/negineri/dotfiles.git
 ```
 
+#### installing a package whose installer hash does not match
+
+When a vendor replaces an installer before its winget manifest is updated, `winget install` fails
+with `Installer hash does not match` and the install script exits 1. Verify the installer from
+the vendor's site first, then skip the hash check for that package only, for one run:
+
+```text
+# elevated PowerShell
+winget settings --enable InstallerHashOverride
+$env:CHEZMOI_WINGET_IGNORE_HASH = "LeawoSoftware.Blu-rayPlayer"   # comma-separated package ids
+chezmoi apply
+# afterwards, restore the default
+Remove-Item Env:CHEZMOI_WINGET_IGNORE_HASH
+winget settings --disable InstallerHashOverride
+```
+
+- the variable only applies to the shell it is set in, and only to the listed ids; every other package stays verified
+- the script prints a `WARNING` line for each package installed without verification
+
 #### windows client after
 
 - mount the network drive N: on WSL Debian at `/mnt/n` (`nofail` keeps WSL booting while N: is disconnected; run `sudo mount /mnt/n` after reconnecting)
