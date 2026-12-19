@@ -7,6 +7,7 @@ if (-not $isAdmin) { Write-Host "NOTE: not running as administrator. A UAC promp
 $startArgs = @{ FilePath = "wsl.exe"; ArgumentList = "--install --no-distribution"; PassThru = $true }
 if ($isAdmin) { $startArgs.NoNewWindow = $true } else { $startArgs.Verb = "RunAs" }
 $proc = Start-Process @startArgs
+$null = $proc.Handle
 if (-not $proc.WaitForExit(900000)) {
     & taskkill.exe /F /T /PID $proc.Id 2>&1 | Out-Null
     Write-Host "wsl --install timed out"

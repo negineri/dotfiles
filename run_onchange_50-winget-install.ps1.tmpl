@@ -27,6 +27,7 @@ function Set-HashOverride([bool]$enable) {
     $startArgs = @{ FilePath = "winget"; ArgumentList = "settings $verb InstallerHashOverride"; PassThru = $true }
     if ($isAdmin) { $startArgs.NoNewWindow = $true } else { $startArgs.Verb = "RunAs" }
     $p = Start-Process @startArgs
+    $null = $p.Handle
     [void]$p.WaitForExit(120000)
 }
 
@@ -67,6 +68,7 @@ function Invoke-HashOverrideInstall([string]$argLine) {
             return Invoke-Unelevated $argLine
         }
         $proc = Start-Process winget -ArgumentList $argLine -NoNewWindow -PassThru
+        $null = $proc.Handle
         if (-not $proc.WaitForExit($timeoutSec * 1000)) {
             & taskkill.exe /F /T /PID $proc.Id 2>&1 | Out-Null
             return 1
@@ -117,6 +119,7 @@ foreach ($pkg in $packages) {
             $startArgs.NoNewWindow = $true
         }
         $proc = Start-Process @startArgs
+        $null = $proc.Handle
         # a hung winget would block chezmoi forever, so give up after the timeout and retry next apply
         if (-not $proc.WaitForExit($timeoutSec * 1000)) {
             Write-Host "timeout: $id (killing winget pid $($proc.Id))"
