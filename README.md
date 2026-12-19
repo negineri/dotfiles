@@ -57,25 +57,20 @@ When a vendor replaces an installer before its winget manifest is updated, `wing
 with `Installer hash does not match` and the install script exits 1. Verify the installer from
 the vendor's site first, then skip the hash check for that package only, for one run:
 
-winget refuses `--ignore-security-hash` in an elevated shell (`this cannot be overridden when
-running as admin`), so enabling the setting needs an elevated PowerShell but the install itself
-must run from a **normal (non-elevated) PowerShell**. Packages that need elevation
-(`elevate: true`) still show a UAC prompt there.
+Set the variable and run `chezmoi apply` from the elevated PowerShell you already use; the script
+handles the rest. winget refuses `--ignore-security-hash` in an elevated shell, so for the listed
+packages the script enables `InstallerHashOverride`, runs winget de-elevated (a temporary
+scheduled task running as you with limited rights), then disables the setting again. From a
+normal shell it does the same, with UAC prompts for the setting change.
 
 ```text
-# 1. elevated PowerShell: allow the override
-winget settings --enable InstallerHashOverride
-
-# 2. normal (non-elevated) PowerShell: install only that package, skipping the check
 $env:CHEZMOI_WINGET_IGNORE_HASH = "LeawoSoftware.Blu-rayPlayer"   # comma-separated package ids
 chezmoi apply
 Remove-Item Env:CHEZMOI_WINGET_IGNORE_HASH
-
-# 3. elevated PowerShell: restore the default
-winget settings --disable InstallerHashOverride
 ```
 
 - the variable only applies to the shell it is set in, and only to the listed ids; every other package stays verified
+- if the setting stays enabled after an interrupted run, restore it with `winget settings --disable InstallerHashOverride` (elevated)
 - the script prints a `WARNING` line for each package installed without verification
 
 #### windows client after
