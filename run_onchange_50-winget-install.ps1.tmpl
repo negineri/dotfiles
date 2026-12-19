@@ -16,6 +16,7 @@ $packages = @(
 
 $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 $timeoutSec = 900
+$ignoreHashIds = @(($env:CHEZMOI_WINGET_IGNORE_HASH -split ',') | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 if (-not $isAdmin -and ($packages | Where-Object { $_.elevate })) {
     Write-Host "NOTE: not running as administrator. UAC prompts will appear; approve them promptly (or rerun from an elevated PowerShell to skip them)."
 }
@@ -33,6 +34,13 @@ foreach ($pkg in $packages) {
         $wingetArgs += @("--override", $pkg.override)
     } else {
         $wingetArgs += "--silent"
+    }
+    # one-off opt-in per package, for a vendor installer that changed before its winget manifest
+    # was updated: set CHEZMOI_WINGET_IGNORE_HASH to a comma-separated list of package ids for
+    # this run only. It needs `winget settings --enable InstallerHashOverride` (administrator)
+    if ($ignoreHashIds -contains $id) {
+        Write-Host "WARNING: installing $id without installer hash verification"
+        $wingetArgs += "--ignore-security-hash"
     }
     if ($pkg.scope) {
         $wingetArgs += @("--scope", $pkg.scope)
