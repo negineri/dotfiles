@@ -53,7 +53,18 @@ foreach ($app in $apps) {
         exit 1
     }
     # 同じリポジトリ内の他のアプリと混同しないよう、保存元パスでスナップショットを絞る。
-    $snapshots = Invoke-Profile "$($app.profile).snapshots" --path $library --json | ConvertFrom-Json
+    # resticprofile は JSON の前後に自身のログ行も出力するため、JSON 配列の行だけを取り出す。
+    $output = @(Invoke-Profile "$($app.profile).snapshots" --path $library --json)
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "failed to list snapshots of $($app.profile)"
+        exit 1
+    }
+    $jsonLine = $output | Where-Object { "$_" -match '^\s*\[' } | Select-Object -First 1
+    if (-not $jsonLine) {
+        Write-Host "no JSON in the snapshots output of $($app.profile)"
+        exit 1
+    }
+    $snapshots = $jsonLine | ConvertFrom-Json
     if (-not $snapshots) {
         continue
     }
