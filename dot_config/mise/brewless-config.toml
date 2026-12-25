@@ -1,11 +1,16 @@
 [tools]
-node = "20"
+node = "latest"
 usage = "latest"
 go = "latest"
 python = "latest"
 # windows gets ghq from winget
 "go:github.com/x-motemen/ghq" = { version = "latest", os = ["unix"] }
 uv = "latest"
+ruff = "latest"
+rust = "stable"
+java = "temurin-21"
+ffmpeg = "latest"
+golangci-lint = "latest"
 
 [settings]
 experimental = true
