@@ -1,0 +1,13 @@
+#!/bin/bash
+{{- if and (eq .chezmoi.os "linux") (eq .profile "debian_client") }}
+set -euo pipefail
+
+# Ubuntu's default terminal (Ptyxis).
+if command -v gsettings >/dev/null 2>&1; then
+    schemas=$(gsettings list-schemas)
+    if [[ $'\n'"$schemas"$'\n' == *$'\norg.gnome.Ptyxis\n'* ]]; then
+        gsettings set org.gnome.Ptyxis font-name 'PlemolJP Console NF 10'
+        gsettings set org.gnome.Ptyxis use-system-font false
+    fi
+fi
+{{- end }}

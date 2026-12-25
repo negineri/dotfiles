@@ -1,0 +1,8 @@
+#!/bin/bash
+{{- if and (eq .chezmoi.os "linux") (eq .profile "debian_client") (not .rootless) (eq .chezmoi.osRelease.id "ubuntu") }}
+set -euo pipefail
+
+if ! command -v code >/dev/null 2>&1 && ! snap list code >/dev/null 2>&1; then
+    sudo snap install --classic code
+fi
+{{- end }}

@@ -104,6 +104,7 @@
     "window.autoDetectColorScheme": true,
     "remote.autoForwardPortsSource": "hybrid",
     "terminal.integrated.defaultProfile.linux": "zsh",
+    "terminal.integrated.fontFamily": "'PlemolJP Console NF', monospace",
     "editor.fontFamily": "'PlemolJP Console NF', Consolas, 'Courier New', monospace",
     "workbench.colorTheme": "Light Modern",
     "github.copilot.editor.enableAutoCompletions": true,
